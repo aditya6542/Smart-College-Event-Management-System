@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventHub - Test Page</title>
+    <style>
+        /* --- ALL CSS IN ONE PLACE --- */
+        :root {
+            --primary-color: #4F46E5; --primary-hover: #4338CA; --secondary-color: #F3F4F6;
+            --text-color: #1F2937; --text-light: #6B7280; --border-color: #E5E7EB;
+            --sidebar-bg: #111827; --sidebar-text: #D1D5DB; --sidebar-hover: #1F2937;
+            --font-family: 'Inter', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font-family); color: var(--text-color); }
+        .container { display: none; }
+        .container.active { display: block; }
+
+        /* Login Styles */
+        #login-container {
+            display: flex; align-items: center; justify-content: center; min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color), #7C3AED);
+        }
+        .login-card { background: white; padding: 2rem 2.5rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; width: 100%; max-width: 400px; }
+        .login-card h1 { color: var(--primary-color); margin-bottom: 0.5rem; }
+        .subtitle { color: var(--text-light); margin-bottom: 2rem; }
+        .input-group { margin-bottom: 1.5rem; text-align: left; }
+        .input-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+        .input-group input, .input-group select { width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1rem; }
+        .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .btn-primary { background-color: var(--primary-color); color: white; width: 100%; }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        .btn-logout { background-color: transparent; color: var(--sidebar-text); text-align: left; width: 100%; padding: 0.75rem 1.5rem; border-radius: 0; }
+        .btn-logout:hover { background-color: var(--sidebar-hover); }
+
+        /* Dashboard Styles */
+        .app-container { display: flex; min-height: 100vh; background-color: var(--secondary-color); }
+        .sidebar { width: 250px; background-color: var(--sidebar-bg); color: var(--sidebar-text); padding: 1.5rem 0; display: flex; flex-direction: column; }
+        .sidebar-header h2 { text-align: center; color: white; padding: 0 1.5rem 1.5rem; border-bottom: 1px solid var(--sidebar-hover); }
+        .sidebar-nav { list-style: none; flex-grow: 1; }
+        .nav-section { padding: 1rem 1.5rem 0.5rem; font-size: 0.8rem; text-transform: uppercase; color: var(--text-light); }
+        .sidebar-nav li a { display: flex; align-items: center; padding: 0.75rem 1.5rem; color: var(--sidebar-text); text-decoration: none; transition: background-color 0.3s; }
+        .sidebar-nav li a:hover, .sidebar-nav li a.active { background-color: var(--sidebar-hover); }
+        .main-content { flex-grow: 1; padding: 2rem; }
+        .content-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .user-info { display: flex; align-items: center; gap: 1rem; font-weight: 500; }
+        .content-view { display: none; }
+        .content-view.active { display: block; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+        .stat-card { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .stat-card h3 { color: var(--text-light); font-size: 0.9rem; font-weight: 500; text-transform: uppercase; margin-bottom: 0.5rem; }
+        .stat-card p { font-size: 2rem; font-weight: 700; color: var(--text-color); }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN CONTAINER -->
+    <div id="login-container" class="container active">
+        <div class="login-card">
+            <h1>EventHub</h1>
+            <p class="subtitle">Single-File Test</p>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="role">Simulate Role</label>
+                    <select id="role" required>
+                        <option value="participant">Participant</option>
+                        <option value="organizer">Organizer</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- DASHBOARD CONTAINER -->
+    <div id="dashboard-container" class="container">
+        <div class="app-container">
+            <nav class="sidebar">
+                <div class="sidebar-header"><h2>EventHub</h2></div>
+                <ul class="sidebar-nav">
+                    <li><a href="#" data-view="dashboard" class="active"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="#" data-view="my-registrations"><i class="fas fa-ticket-alt"></i> My Registrations</a></li>
+                </ul>
+                <div class="sidebar-footer">
+                    <button id="logoutBtn" class="btn btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </nav>
+            <main class="main-content">
+                <header class="content-header">
+                    <h1 id="pageTitle">Dashboard</h1>
+                    <div class="user-info">
+                        <span id="userRoleName">Participant</span>
+                    </div>
+                </header>
+                <section id="dashboard-view" class="content-view active">
+                    <h2>Welcome!</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card"><h3>Your Role</h3><p id="role-display">-</p></div>
+                    </div>
+                </section>
+                <section id="my-registrations-view" class="content-view">
+                    <h2>My Registrations</h2>
+                    <p>No registrations yet.</p>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- ALL JAVASCRIPT IN ONE PLACE - DEBUG VERSION -->
+<!-- ALL JAVASCRIPT IN ONE PLACE - FINAL DIAGNOSTIC VERSION -->
+<script>
+    console.log("SCRIPT: Single-page script loaded. Version 3.");
+
+    const loginContainer = document.getElementById('login-container');
+    const dashboardContainer = document.getElementById('dashboard-container');
+    const loginForm = document.getElementById('loginForm');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const roleDisplay = document.getElementById('role-display');
+    const userRoleName = document.getElementById('userRoleName');
+
+    let currentUser = JSON.parse(localStorage.getItem('currentUser'));
+
+    function showLogin() {
+        console.log("--- FUNCTION: showLogin() called. ---");
+        console.log("Before change - loginContainer classes:", loginContainer.className);
+        console.log("Before change - dashboardContainer classes:", dashboardContainer.className);
+
+        loginContainer.classList.add('active');
+        dashboardContainer.classList.remove('active');
+
+        console.log("After change - loginContainer classes:", loginContainer.className);
+        console.log("After change - dashboardContainer classes:", dashboardContainer.className);
+        
+        // --- FORCEFUL DISPLAY CHANGE FOR DIAGNOSTICS ---
+        loginContainer.style.display = 'block';
+        dashboardContainer.style.display = 'none';
+        console.log("DIAGNOSTIC: Forced display styles. Login:", loginContainer.style.display, "Dashboard:", dashboardContainer.style.display);
+        console.log("--- END showLogin() ---");
+    }
+
+    function showDashboard() {
+        console.log("--- FUNCTION: showDashboard() called. ---");
+        if (!currentUser) {
+            console.log("No user, calling showLogin().");
+            showLogin();
+            return;
+        }
+        console.log("Before change - loginContainer classes:", loginContainer.className);
+        console.log("Before change - dashboardContainer classes:", dashboardContainer.className);
+
+        loginContainer.classList.remove('active');
+        dashboardContainer.classList.add('active');
+
+        console.log("After change - loginContainer classes:", loginContainer.className);
+        console.log("After change - dashboardContainer classes:", dashboardContainer.className);
+
+        // --- FORCEFUL DISPLAY CHANGE FOR DIAGNOSTICS ---
+        loginContainer.style.display = 'none';
+        dashboardContainer.style.display = 'block';
+        console.log("DIAGNOSTIC: Forced display styles. Login:", loginContainer.style.display, "Dashboard:", dashboardContainer.style.display);
+
+        userRoleName.textContent = `${currentUser.name} (${currentUser.role})`;
+        roleDisplay.textContent = currentUser.role;
+        console.log("--- END showDashboard() ---");
+    }
+
+    // Initial check on page load
+    console.log("SCRIPT: Performing initial check...");
+    if (currentUser) {
+        console.log("SCRIPT: User found. Showing dashboard.");
+        showDashboard();
+    } else {
+        console.log("SCRIPT: No user. Showing login.");
+        showLogin();
+    }
+
+    // Login handler
+    if (loginForm) {
+        loginForm.addEventListener('submit', (e) => {
+            console.log("\n===== LOGIN BUTTON CLICKED =====");
+            e.preventDefault();
+            const role = document.getElementById('role').value;
+            currentUser = { id: "test123", name: role.charAt(0).toUpperCase() + role.slice(1) + ' User', role: role };
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            console.log("EVENT: User saved. Calling showDashboard()...");
+            showDashboard();
+            console.log("===== LOGIN PROCESS FINISHED =====\n");
+        });
+    }
+
+    // Logout handler
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+            console.log("\n===== LOGOUT BUTTON CLICKED =====");
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            console.log("EVENT: User removed. Calling showLogin()...");
+            showLogin();
+            console.log("===== LOGOUT PROCESS FINISHED =====\n");
+        });
+    }
+</script>
+</body>
+</html>

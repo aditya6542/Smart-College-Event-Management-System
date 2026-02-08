@@ -1,0 +1,130 @@
+🔄 High-Level System Flowchart
+This chart shows the main paths a user can take in your application.
+
+graph TD
+    A[Start App] --> B{Is User Logged In? (Check localStorage)};
+    B -- No --> C[Show Login View];
+    C --> D[User Fills Form & Clicks Login];
+    D --> E{Credentials Correct?};
+    E -- No --> F[Show Error Message];
+    F --> C;
+    E -- Yes --> G[Save User to localStorage];
+    G --> H[Show Dashboard View];
+
+    B -- Yes --> H;
+
+    H --> I[User Interacts with Sidebar];
+    I --> J[Switch to Selected View (e.g., Browse Events, My Events)];
+    J --> K[Update Main Content Area];
+    K --> I;
+
+    H --> L[User Clicks Logout];
+    L --> M[Clear localStorage];
+    M --> C;
+
+    subgraph "Organizer/Admin Flow"
+        I --> N[User Clicks 'Create Event'];
+        N --> O[Show Create Event Form];
+        O --> P[User Fills Form & Submits];
+        P --> Q[Create New Event Object];
+        Q --> R[Add Event to 'mockEvents' Array];
+        R --> S[Redirect to 'My Events' View];
+    end
+
+    subgraph "Admin Flow"
+        J --> T[Admin sees 'Draft' Event];
+        T --> U[Admin Clicks 'Approve'];
+        U --> V[Change Event Status to 'Published'];
+        V --> J;
+    end
+
+    🧠 Core Algorithm (Pseudocode)
+
+
+This is the step-by-step logic that your app.js file follows.
+
+// --- 1. INITIALIZATION ---
+DEFINE mockUsers array (username, password, name, role)
+DEFINE mockEvents array (title, date, etc.)
+GET all necessary HTML elements (forms, buttons, containers)
+
+CHECK localStorage for 'currentUser'
+IF 'currentUser' exists:
+    currentUser = data from localStorage
+    CALL showDashboard()
+ELSE:
+    CALL showLogin()
+
+// --- 2. VIEW CONTROL FUNCTIONS ---
+FUNCTION showLogin():
+    HIDE dashboard-container
+    SHOW login-container
+
+FUNCTION showDashboard():
+    IF currentUser is null:
+        CALL showLogin() and STOP
+    HIDE login-container
+    SHOW dashboard-container
+    CALL updateUIForRole()
+    CALL showView('dashboard')
+
+FUNCTION showView(viewId):
+    HIDE all content-view sections
+    SHOW the section with ID matching viewId
+    UPDATE page title
+    HIGHLIGHT the correct sidebar link
+    IF viewId is 'browse-events':
+        CALL renderEventList() with PUBLISHED events
+    IF viewId is 'my-events':
+        CALL renderEventList() with events for CURRENT USER
+
+// --- 3. EVENT HANDLERS (What happens when you click things) ---
+ON loginForm SUBMIT:
+    PREVENT default page reload
+    GET username and password from form
+    FIND user in mockUsers array
+    IF user found AND password matches:
+        currentUser = found user data
+        SAVE currentUser to localStorage
+        CALL showDashboard()
+    ELSE:
+        SHOW error message
+
+ON logoutBtn CLICK:
+    REMOVE 'currentUser' from localStorage
+    SET currentUser variable to null
+    CALL showLogin()
+
+ON sidebarNav CLICK:
+    IF a link with 'data-view' was clicked:
+        PREVENT default
+        GET the 'data-view' value (e.g., 'browse-events')
+        CALL showView() with that value
+
+ON createEventForm SUBMIT:
+    PREVENT default
+    CREATE newEvent object using form data and currentUser.name
+    ADD newEvent to the mockEvents array
+    SHOW success message
+    RESET the form
+    CALL showView('my-events')
+
+// --- 4. HELPER FUNCTIONS ---
+FUNCTION updateUIForRole():
+    UPDATE header with user's name and role
+    FOR EACH link in sidebar:
+        IF link's 'data-roles' includes currentUser.role:
+            SHOW the link
+        ELSE:
+            HIDE the link
+
+FUNCTION renderEventList(container, events):
+    CLEAR the container's HTML
+    FOR EACH event in the events array:
+        CREATE HTML for an event-card
+        ADD the card to the container
+
+
+🗺️ How to Use This to Make Changes
+Use this as a map. When you want to change something, find the corresponding part in the algorithm, then locate that code in app.js.
+
